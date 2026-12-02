@@ -1,0 +1,15 @@
+# Dépendances (régénérées par npm install / composer install)
+node_modules/
+vendor/
+
+# Secrets et configuration locale
+.env
+
+# Build, logs, éditeurs
+dist/
+backend/storage/logs/*
+!backend/storage/logs/.gitkeep
+*.log
+.DS_Store
+.vscode/
+.idea/

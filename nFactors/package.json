@@ -1,0 +1,13 @@
+{
+  "name": "nfactors",
+  "private": true,
+  "version": "1.0.0",
+  "description": "nFactors : plateforme d'authentification multi-facteurs (React 18 + PHP + MySQL)",
+  "scripts": {
+    "setup": "npm --prefix frontend/react install && composer install --working-dir=backend",
+    "dev": "concurrently -n PHP,REACT -c magenta,cyan \"php -S 127.0.0.1:8000 -t backend/public\" \"npm --prefix frontend/react run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

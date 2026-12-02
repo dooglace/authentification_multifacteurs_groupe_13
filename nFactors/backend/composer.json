@@ -1,0 +1,23 @@
+{
+    "name": "akinlade/nfactors-backend",
+    "description": "API PHP de la plateforme d'authentification multi-facteurs nFactors",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "ext-curl": "*",
+        "vlucas/phpdotenv": "^5.6",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Akinlade Adebia",
+            "email": "akinadebia@gmail.com"
+        }
+    ]
+}
