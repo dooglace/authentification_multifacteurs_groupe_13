@@ -55,12 +55,14 @@ class AuthController extends Controller
     /* ------------------------------------------------------------------ */
     public function login(Request $request): JsonResponse
     {
+        // "identifier" = e-mail OU numéro WhatsApp ("email" reste accepté par compatibilité).
+        $request->merge(['identifier' => $request->input('identifier', $request->input('email'))]);
         $data = $request->validate([
-            'email'    => ['required', 'string'],
-            'password' => ['required', 'string'],
+            'identifier' => ['required', 'string', 'max:190'],
+            'password'   => ['required', 'string'],
         ]);
 
-        $user = User::where('email', mb_strtolower(trim($data['email'])))->first();
+        $user = $this->findByIdentifier($data['identifier']);
 
         if ($user && $user->isLocked()) {
             $minutes = max(1, (int) ceil(($user->locked_until->timestamp - now()->timestamp) / 60));
@@ -172,9 +174,10 @@ class AuthController extends Controller
     /* ------------------------------------------------------------------ */
     public function forgotPassword(Request $request): JsonResponse
     {
-        $data = $request->validate(['email' => ['required', 'string', 'max:190']]);
-        $email = mb_strtolower(trim($data['email']));
-        $user = User::where('email', $email)->first();
+        // "identifier" = e-mail OU numéro WhatsApp ("email" reste accepté par compatibilité).
+        $request->merge(['identifier' => $request->input('identifier', $request->input('email'))]);
+        $data = $request->validate(['identifier' => ['required', 'string', 'max:190']]);
+        $user = $this->findByIdentifier($data['identifier']);
 
         $challenge = bin2hex(random_bytes(24)); // factice si le compte n'existe pas
         if ($user) {
@@ -186,12 +189,12 @@ class AuthController extends Controller
             }
         }
 
-        // Réponse identique que le compte existe ou non (pas de fuite d'information).
-        [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+        // Réponse identique que le compte existe ou non (pas de fuite d'information) :
+        // on n'affiche que la version masquée de ce que l'utilisateur a lui-même saisi.
         return response()->json([
-            'message'     => "Si un compte correspond à cette adresse, un code de réinitialisation vient d'être envoyé.",
+            'message'     => "Si un compte correspond, un code de réinitialisation vient d'être envoyé.",
             'challenge'   => $challenge,
-            'destination' => ['email' => mb_substr($local, 0, 2) . '***@' . $domain],
+            'destination' => ['label' => $this->maskIdentifier($data['identifier'])],
             'expires_in'  => $this->otp->ttl() * 60,
             'resend_in'   => (int) config('nfactors.otp.resend_seconds'),
         ]);
@@ -235,6 +238,51 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Déconnecté.']);
+    }
+
+    /**
+     * Retrouve l'utilisateur à partir d'un e-mail ou d'un numéro de téléphone.
+     * Numéro accepté avec ou sans "+", avec espaces, ou sans indicatif si un seul compte correspond.
+     */
+    private function findByIdentifier(string $identifier): ?User
+    {
+        $identifier = trim($identifier);
+
+        if (str_contains($identifier, '@')) {
+            return User::where('email', mb_strtolower($identifier))->first();
+        }
+
+        $digits = preg_replace('/\D+/', '', $identifier) ?? '';
+        if (strlen($digits) < 8) {
+            return null;
+        }
+        if (str_starts_with($identifier, '00')) {
+            $digits = substr($digits, 2);
+        }
+
+        // 1) numéro complet avec indicatif : 22997000000 ou +22997000000
+        $user = User::where('whatsapp', '+' . $digits)->first();
+        if ($user) {
+            return $user;
+        }
+
+        // 2) numéro local sans indicatif : accepté seulement s'il ne correspond qu'à un compte
+        $matches = User::where('whatsapp', 'like', '%' . ltrim($digits, '0'))->limit(2)->get();
+        return $matches->count() === 1 ? $matches->first() : null;
+    }
+
+    /** jo***@gmail.com  ou  +229 ••••••00 */
+    private function maskIdentifier(string $identifier): string
+    {
+        $identifier = trim($identifier);
+        if (str_contains($identifier, '@')) {
+            [$local, $domain] = array_pad(explode('@', mb_strtolower($identifier), 2), 2, '');
+            return mb_substr($local, 0, 2) . '***@' . $domain;
+        }
+        $digits = preg_replace('/\D+/', '', $identifier) ?? '';
+        return strlen($digits) >= 6
+            ? '+' . substr($digits, 0, 3) . ' ••••••' . substr($digits, -2)
+            : '••••••';
     }
 
     private function otpError(OtpException $e): JsonResponse

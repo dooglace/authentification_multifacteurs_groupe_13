@@ -81,7 +81,7 @@ export default function ResetPassword() {
   return (
     <AuthShell
       title="Nouveau mot de passe"
-      subtitle={<>Si un compte existe pour <b>{pending.destination.email}</b>, un code lui a été envoyé.</>}
+      subtitle={<>Si un compte correspond à <b>{pending.destination.label}</b>, un code lui a été envoyé par e-mail et WhatsApp.</>}
       footer={<Link to="/login" onClick={() => pendingStore.clear()}>← Retour à la connexion</Link>}
     >
       <form onSubmit={submit} noValidate className="form">

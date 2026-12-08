@@ -8,7 +8,7 @@ import { pendingStore } from '../auth.jsx'
 export default function Login() {
   const navigate = useNavigate()
   const flash = useLocation().state?.flash
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [fields, setFields] = useState({})
@@ -20,7 +20,7 @@ export default function Login() {
     setFields({})
     setBusy(true)
     try {
-      const r = await api.login({ email, password })
+      const r = await api.login({ identifier, password })
       pendingStore.set({
         purpose: 'login',
         challenge: r.challenge,
@@ -51,13 +51,14 @@ export default function Login() {
         {error && <div className="alert bad" role="alert">{error}</div>}
 
         <TextField
-          label="Adresse e-mail"
-          type="email"
-          autoComplete="email"
-          placeholder="vous@exemple.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={fields.email}
+          label="E-mail ou numéro WhatsApp"
+          type="text"
+          autoComplete="username"
+          placeholder="vous@exemple.com ou +22997000000"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          error={fields.identifier}
+          hint="Pour un numéro, indiquez l'indicatif du pays (ex : +229)."
           required
         />
         <PasswordField
@@ -74,7 +75,7 @@ export default function Login() {
           <Link to="/forgot-password" className="link-soft">Mot de passe oublié ?</Link>
         </div>
 
-        <button className="btn" disabled={busy || !email || !password}>
+        <button className="btn" disabled={busy || !identifier || !password}>
           {busy ? <span className="spinner" /> : 'Se connecter'}
         </button>
       </form>

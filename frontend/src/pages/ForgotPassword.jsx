@@ -7,7 +7,7 @@ import { pendingStore } from '../auth.jsx'
 
 export default function ForgotPassword() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -16,7 +16,7 @@ export default function ForgotPassword() {
     setError('')
     setBusy(true)
     try {
-      const r = await api.forgotPassword({ email })
+      const r = await api.forgotPassword({ identifier })
       pendingStore.set({
         purpose: 'reset',
         challenge: r.challenge,
@@ -35,20 +35,21 @@ export default function ForgotPassword() {
   return (
     <AuthShell
       title="Mot de passe oublié"
-      subtitle="Entrez votre adresse e-mail : nous vous enverrons un code pour choisir un nouveau mot de passe."
+      subtitle="Entrez votre e-mail ou votre numéro WhatsApp : nous vous enverrons un code pour choisir un nouveau mot de passe."
       footer={<Link to="/login">← Retour à la connexion</Link>}
     >
       <form onSubmit={submit} noValidate className="form">
         {error && <div className="alert bad" role="alert">{error}</div>}
         <TextField
-          label="Adresse e-mail"
-          type="email"
-          autoComplete="email"
-          placeholder="vous@exemple.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          label="E-mail ou numéro WhatsApp"
+          type="text"
+          autoComplete="username"
+          placeholder="vous@exemple.com ou +22997000000"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          hint="Pour un numéro, indiquez l'indicatif du pays (ex : +229)."
         />
-        <button className="btn" disabled={busy || !email}>
+        <button className="btn" disabled={busy || !identifier}>
           {busy ? <span className="spinner" /> : 'Recevoir un code'}
         </button>
       </form>
