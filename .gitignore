@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.DS_Store
+*.log
+
+# Le dossier backend/ est genere par install.bat. Ses propres .gitignore (Laravel)
+# excluent deja vendor/ et .env : vous pouvez donc le versionner apres l'installation.

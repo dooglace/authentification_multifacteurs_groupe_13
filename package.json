@@ -1,0 +1,13 @@
+{
+  "name": "nfactors",
+  "private": true,
+  "version": "2.0.0",
+  "description": "nFactors : authentification multi-facteurs (React + Laravel + MySQL)",
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB -c magenta,cyan \"php backend/artisan serve --host=127.0.0.1 --port=8000\" \"npm --prefix frontend run dev\"",
+    "build": "npm --prefix frontend run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
